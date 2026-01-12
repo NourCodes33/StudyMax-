@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="description" content="StudyMax - High-Accuracy Mastery Learning.">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StudyMax | Ultimate Mastery</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+        
+        :root {
+            --bg: #131f24; --card: #1f2f36; --border: #3b4c54; --text: #ffffff;
+            --duo-green: #58cc02; --duo-blue: #1cb0f6; --duo-yellow: #ffc800; --duo-red: #ff4b4b;
+            --nav-bg: #1f2f36;
+        }
+
+        body { background-color: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        .screen { display: none; flex-direction: column; height: 100%; padding: 20px; align-items: center; box-sizing: border-box; overflow-y: auto; padding-bottom: 120px; }
+        .screen.active { display: flex; }
+        
+        .card { 
+            background: var(--card); border: 2px solid var(--border); border-bottom: 6px solid var(--border); 
+            border-radius: 20px; padding: 18px; cursor: pointer; text-align: center; width: 100%; max-width: 400px;
+            transition: 0.1s; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; user-select: none; color: var(--text);
+        }
+        .card:active { transform: translateY(4px); border-bottom-width: 2px; }
+
+        .coin-display { color: var(--duo-yellow); font-weight: 900; font-size: 2rem; margin-bottom: 20px; }
+
+        /* Hall of Fame List */
+        .medal-row { width: 100%; max-width: 400px; display: flex; justify-content: space-between; padding: 15px; border-bottom: 1px solid var(--border); font-weight: 800; }
+
+        /* SmartScore Circle */
+        .ss-container { width: 130px; height: 130px; border-radius: 50%; border: 10px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 25px; transition: 0.4s; }
+        .ss-value { font-size: 2.5rem; font-weight: 900; color: var(--duo-blue); }
+
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: var(--nav-bg); border-top: 2px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 999; }
+        .nav-item { flex: 1; text-align: center; cursor: pointer; font-weight: 800; font-size: 0.65rem; color: #afafaf; }
+        .nav-item.active { color: var(--duo-blue); }
+
+        .timer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: 100%; max-width: 450px; position: fixed; bottom: 90px; padding: 0 20px; box-sizing: border-box; }
+        .timer-btn { font-size: 0.7rem; padding: 10px 5px; height: 75px; flex-direction: column; }
+    </style>
+</head>
+<body>
+
+<div id="screenMenu" class="screen active">
+    <div style="font-size: 3rem; font-weight: 900; margin-bottom: 10px;">StudyMax</div>
+    <div class="coin-display">🪙 <span id="menuCoins">0</span></div>
+    <div class="card" onclick="openGrades('Math')">📐 MATH</div>
+    <div class="card" onclick="openGrades('English')">✍️ ENGLISH</div>
+    <div class="card" onclick="openGrades('Science')">🧪 SCIENCE</div>
+</div>
+
+<div id="screenGrade" class="screen">
+    <h1 id="gradeTitle">Grades</h1>
+    <div id="gradeContainer" style="width:100%; max-width:400px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
+    <div class="card" onclick="showScreen('screenMenu')" style="background:none; border:none; color:#afafaf; margin-top: 20px;">⬅️ BACK</div>
+</div>
+
+<div id="screenTimer" class="screen">
+    <h1 style="font-weight:900;">Global Challenges</h1>
+    <div class="card" style="border-color: #a855f7; margin-top: 30px;" onclick="startSession('Math', 12, 45, 1000)">🎓 UNI LEVEL<br><small>G12 Mastery Run | 1000🪙</small></div>
+    <div class="timer-grid">
+        <div class="card timer-btn" style="border-color: var(--duo-green);" onclick="startSession('Math', 5, 180, 50)"><b>EASY</b><span>50🪙</span></div>
+        <div class="card timer-btn" style="border-color: var(--duo-blue);" onclick="startSession('English', 7, 120, 100)"><b>MID</b><span>100🪙</span></div>
+        <div class="card timer-btn" style="border-color: var(--duo-red);" onclick="startSession('Science', 9, 60, 250)"><b>HARD</b><span>250🪙</span></div>
+    </div>
+</div>
+
+<div id="screenHOF" class="screen">
+    <h1 style="font-weight:900;">Hall of Fame</h1>
+    <div id="hofList" style="width:100%; max-width:400px;"></div>
+</div>
+
+<div id="screenGame" class="screen">
+    <div class="ss-container" id="ssCircle">
+        <div class="ss-value" id="ssValue">0</div>
+        <div style="font-size:0.6rem; opacity:0.6; font-weight:900;">SMARTSCORE</div>
+    </div>
+    <div id="livesDisplay" style="font-size: 1.5rem; margin-bottom: 15px;">❤️❤️❤️</div>
+    <h2 id="qText" style="text-align:center; min-height: 80px; font-size: 1.4rem; padding: 0 15px;"></h2>
+    <div id="options" style="width:100%; max-width:400px;"></div>
+</div>
+
+<div class="nav-bar" id="mainNav">
+    <div class="nav-item active" onclick="showScreen('screenMenu', this)">HOME</div>
+    <div class="nav-item" onclick="showScreen('screenTimer', this)">TIMER</div>
+    <div class="nav-item" onclick="alert('Shop is locked')">SHOP</div>
+    <div class="nav-item" onclick="alert('Settings is locked')">SETTINGS</div>
+    <div class="nav-item" onclick="openHOF(this)">FAME</div>
+</div>
+
+<script>
+    let tokens = parseInt(localStorage.getItem('m_tokens') || '0');
+    let medals = JSON.parse(localStorage.getItem('m_medals') || '{}');
+    let currentSub, currentGrade, smartScore, lives, sessionReward;
+
+    // --- ACCURATE CURRICULUM ENGINE ---
+    const Curriculum = {
+        Math: (g) => {
+            if(g <= 2) { 
+                let a = Math.floor(Math.random()*10), b = Math.floor(Math.random()*10);
+                return { q: `${a} + ${b} = ?`, a: (a+b).toString(), o: [(a+b+1).toString(), (a+b-1).toString()] };
+            }
+            if(g <= 5) {
+                let a = Math.floor(Math.random()*12), b = Math.floor(Math.random()*12);
+                return { q: `${a} × ${b} = ?`, a: (a*b).toString(), o: [(a*b+a).toString(), (a*b-b).toString()] };
+            }
+            if(g <= 8) {
+                let a = Math.floor(Math.random()*20)+5;
+                return { q: `Solve for x: x + ${a} = ${a*2}`, a: a.toString(), o: [(a+5).toString(), (a-2).toString()] };
+            }
+            if(g <= 12) {
+                let a = Math.floor(Math.random()*5)+2;
+                return { q: `Derivative of ${a}x²?`, a: `${a*2}x`, o: [`${a}x`, `2x`] };
+            }
+        },
+        English: (g) => {
+            const banks = {
+                1: [{q: "Which is a Noun?", a: "Dog", o: ["Run", "Blue"]}],
+                6: [{q: "Synonym for 'Ancient'?", a: "Old", o: ["New", "Fast"]}],
+                12: [{q: "Define 'Metaphor':", a: "Direct Comparison", o: ["Using 'like/as'", "Exaggeration"]}]
+            };
+            let level = g < 4 ? 1 : g < 9 ? 6 : 12;
+            return banks[level][Math.floor(Math.random()*banks[level].length)];
+        },
+        Science: (g) => {
+            const banks = {
+                1: [{q: "What do plants need?", a: "Sunlight", o: ["Juice", "Pizza"]}],
+                7: [{q: "H2O is the symbol for?", a: "Water", o: ["Oxygen", "Hydrogen"]}],
+                12: [{q: "Speed of light is approx?", a: "300,000 km/s", o: ["1,000 km/s", "Sound speed"]}]
+            };
+            let level = g < 5 ? 1 : g < 9 ? 7 : 12;
+            return banks[level][Math.floor(Math.random()*banks[level].length)];
+        }
+    };
+
+    function openGrades(sub) {
+        currentSub = sub;
+        document.getElementById('gradeTitle').innerText = sub;
+        const container = document.getElementById('gradeContainer');
+        container.innerHTML = "";
+        for (let i = 1; i <= 12; i++) {
+            const count = medals[`${sub}_G${i}`] || 0;
+            const b = document.createElement('div');
+            b.className = 'card'; b.style.flexDirection = 'column'; b.style.padding = '10px';
+            b.innerHTML = `<span style="font-size:0.8rem">Grade ${i}</span><span style="color:var(--duo-yellow); font-size:0.7rem">${count > 0 ? 'x'+count+' 🥇' : ''}</span>`;
+            b.onclick = () => startSession(sub, i, 0, 50);
+            container.appendChild(b);
+        }
+        showScreen('screenGrade');
+    }
+
+    function startSession(sub, grade, time, reward) {
+        currentSub = sub; currentGrade = grade; sessionReward = reward;
+        smartScore = 0; lives = 3;
+        showScreen('screenGame');
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        document.getElementById('ssValue').innerText = smartScore;
+        const circle = document.getElementById('ssCircle');
+        const valTxt = document.getElementById('ssValue');
+        
+        if (smartScore >= 100) { finishMastery(); return; }
+        
+        // Color shifting
+        if(smartScore > 90) { circle.style.borderColor = "var(--duo-yellow)"; valTxt.style.color = "var(--duo-yellow)"; }
+        else if(smartScore > 70) { circle.style.borderColor = "var(--duo-green)"; valTxt.style.color = "var(--duo-green)"; }
+        else { circle.style.borderColor = "var(--border)"; valTxt.style.color = "var(--duo-blue)"; }
+
+        const qData = Curriculum[currentSub](currentGrade);
+        document.getElementById('qText').innerText = qData.q;
+        const obox = document.getElementById('options'); obox.innerHTML = "";
+        
+        [qData.a, ...qData.o].sort(()=>Math.random()-0.5).forEach(opt => {
+            const b = document.createElement('div'); b.className = 'card'; b.innerText = opt;
+            b.onclick = () => {
+                if (opt === qData.a) {
+                    smartScore += (smartScore > 85) ? 4 : 7;
+                    nextQuestion();
+                } else {
+                    smartScore = Math.max(0, smartScore - 10);
+                    lives--; 
+                    document.getElementById('livesDisplay').innerText = "❤️".repeat(lives);
+                    if(lives <= 0) { alert("Session Over!"); showScreen('screenMenu'); }
+                    else nextQuestion();
+                }
+            };
+            obox.appendChild(b);
+        });
+    }
+
+    function finishMastery() {
+        const key = `${currentSub}_G${currentGrade}`;
+        medals[key] = (medals[key] || 0) + 1;
+        tokens += sessionReward;
+        localStorage.setItem('m_medals', JSON.stringify(medals));
+        localStorage.setItem('m_tokens', tokens);
+        alert("PERFECT! Mastery 🥇 + " + sessionReward + " Tokens");
+        showScreen('screenMenu');
+    }
+
+    function openHOF(navEl) {
+        showScreen('screenHOF', navEl);
+        const list = document.getElementById('hofList');
+        list.innerHTML = "";
+        let found = false;
+        for (const [key, count] of Object.entries(medals)) {
+            if (count > 0) {
+                found = true;
+                const row = document.createElement('div');
+                row.className = 'medal-row';
+                row.innerHTML = `<span>${key.replace('_', ' ')}</span> <span>x${count} 🥇</span>`;
+                list.appendChild(row);
+            }
+        }
+        if(!found) list.innerHTML = "<p style='text-align:center; opacity:0.5; margin-top:50px;'>No medals yet!</p>";
+    }
+
+    function showScreen(id, navEl) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('mainNav').style.display = (id === 'screenGame') ? 'none' : 'flex';
+        document.getElementById('menuCoins').innerText = tokens;
+        if(navEl) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            navEl.classList.add('active');
+        }
+    }
+
+    document.getElementById('menuCoins').innerText = tokens;
+</script>
+</body>
+</html>
